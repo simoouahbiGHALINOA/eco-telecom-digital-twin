@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Deterministic telecom network digital twin with outages, traffic utilization, routing changes, and repeatable scenarios.">
+  <title>ECO Telecom Digital Twin</title>
+  <style>
+    :root{color-scheme:dark;font:16px/1.6 system-ui,sans-serif;background:#08121f;color:#e5edf7}
+    body{margin:0;background:radial-gradient(ellipse at 85% 4%,#113c50 0,transparent 34rem),#08121f}
+    main{max-width:900px;margin:auto;padding:56px 24px}
+    h1{font-size:clamp(2.4rem,7vw,4.5rem);line-height:1.04;max-width:750px;margin:0 0 20px}
+    h2{margin-top:42px}
+    p,li{color:#b4c3d4}
+    .eyebrow{color:#69e0c3;text-transform:uppercase;letter-spacing:.14em;font-size:.8rem;font-weight:700}
+    .lead{font-size:1.2rem;max-width:700px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:28px 0}
+    .card{padding:18px;border:1px solid #264052;border-radius:14px;background:#0d1d2b}
+    code{color:#8cebd4}
+    a{color:#8cebd4}
+    footer{margin-top:52px;color:#8599ad}
+  </style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Network operations · deterministic simulation</div>
+  <h1>A practical telecom network twin.</h1>
+  <p class="lead">Explore node and link outages, observe traffic utilization, and see deterministic rerouting and blocked demand across a bounded example network.</p>
+  <div class="grid">
+    <section class="card"><h2>Topology</h2><p>Eight core, metro, and access nodes connected by nine capacity-limited links, with explicit demand between access sites.</p></section>
+    <section class="card"><h2>Resilience</h2><p>Take nodes or links out of service and inspect path changes, unavailable elements, and any traffic that can no longer be routed.</p></section>
+    <section class="card"><h2>Capacity</h2><p>Scale demand and examine per-link load, utilization, and oversubscription without nondeterministic telemetry or external services.</p></section>
+  </div>
+  <h2>Try it</h2>
+  <p>Run the JavaScript service and send <code>POST /api/simulate</code> with <code>{"outages":["metro-a-metro-b"]}</code>. Or fetch <code>GET /api/scenarios</code> for the built-in outage and peak-demand cases.</p>
+  <h2>Project links</h2>
+  <ul>
+    <li><a href="https://github.com/simoouahbiGHALINOA/eco-telecom-digital-twin">Source repository</a></li>
+    <li><a href="architecture.md">Architecture and model assumptions</a></li>
+  </ul>
+  <footer>ECO Telecom Digital Twin · demonstration simulation, not a live network controller.</footer>
+</main>
+</body>
+</html>
