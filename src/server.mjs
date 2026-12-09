@@ -1,62 +1,58 @@
 import { createServer } from "node:http";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import path from "node:path";
+import { pathToFileURL } from "node:url";
+import { getScenario, SCENARIOS, simulate } from "./twin.mjs";
 
 const port = Number(process.env.PORT ?? 4173);
-const dataDirectory = path.resolve(process.env.ECO_DATA_DIR ?? ".data");
-const dataFile = path.join(dataDirectory, "telecom-digital-twin.json");
-
-export async function loadRecords() {
-  await mkdir(dataDirectory, { recursive: true });
-  try { return JSON.parse(await readFile(dataFile, "utf8")); }
-  catch (error) {
-    if (error.code === "ENOENT") return [];
-    throw error;
-  }
-}
-
-export async function saveRecords(records) {
-  await mkdir(dataDirectory, { recursive: true });
-  await writeFile(dataFile + ".tmp", JSON.stringify(records, null, 2), "utf8");
-  await import("node:fs/promises").then(({ rename }) => rename(dataFile + ".tmp", dataFile));
-}
+const MAX_BODY_BYTES = 16 * 1024;
 
 function send(response, status, body) {
-  response.writeHead(status, { "content-type": "application/json" });
+  response.writeHead(status, { "content-type": "application/json; charset=utf-8" });
   response.end(JSON.stringify(body));
 }
 
-async function readBody(request) {
-  let text = "";
-  for await (const chunk of request) text += chunk;
-  const value = JSON.parse(text);
-  if (typeof value.id !== "string" || !value.id.trim()) throw new Error("id is required");
-  if (typeof value.status !== "string" || !value.status.trim()) throw new Error("status is required");
-  return { id: value.id.trim(), status: value.status.trim(), createdAt: new Date().toISOString(), ...value };
+async function readJson(request) {
+  let body = "";
+  for await (const chunk of request) {
+    body += chunk;
+    if (Buffer.byteLength(body) > MAX_BODY_BYTES) throw Object.assign(new Error("request body is too large"), { statusCode: 413 });
+  }
+  try {
+    return JSON.parse(body);
+  } catch {
+    throw Object.assign(new Error("request body must be valid JSON"), { statusCode: 400 });
+  }
 }
 
 export function createApp() {
   return createServer(async (request, response) => {
     try {
-      if (request.method === "GET" && request.url === "/health") return send(response, 200, { status: "ok", service: "eco-telecom-digital-twin" });
-      if (request.url === "/circuits") {
-        const records = await loadRecords();
-        if (request.method === "GET") return send(response, 200, { records });
-        if (request.method === "POST") {
-          const record = await readBody(request);
-          if (records.some((item) => item.id === record.id)) return send(response, 409, { error: "id already exists" });
-          records.push(record);
-          await saveRecords(records);
-          return send(response, 201, record);
-        }
+      const url = new URL(request.url, "http://localhost");
+      if (request.method === "GET" && url.pathname === "/health") {
+        return send(response, 200, { status: "ok", service: "eco-telecom-digital-twin" });
       }
-      send(response, 404, { error: "not found" });
+      if (request.method === "GET" && url.pathname === "/api/network") {
+        return send(response, 200, simulate());
+      }
+      if (request.method === "GET" && url.pathname === "/api/scenarios") {
+        return send(response, 200, { scenarios: SCENARIOS });
+      }
+      if (request.method === "GET" && url.pathname.startsWith("/api/scenarios/")) {
+        const id = decodeURIComponent(url.pathname.slice("/api/scenarios/".length));
+        const scenario = getScenario(id);
+        if (!scenario) return send(response, 404, { error: "scenario not found" });
+        return send(response, 200, simulate(scenario));
+      }
+      if (request.method === "POST" && url.pathname === "/api/simulate") {
+        const scenario = await readJson(request);
+        return send(response, 200, simulate(scenario));
+      }
+      return send(response, 404, { error: "not found" });
     } catch (error) {
-      send(response, 400, { error: error instanceof Error ? error.message : "invalid request" });
+      return send(response, error.statusCode ?? 400, { error: error instanceof Error ? error.message : "invalid request" });
     }
   });
 }
 
-if (process.argv[1] && import.meta.url === `file://${process.argv[1].replace(/\\\\/g, "/")}`) {
-  createApp().listen(port, "127.0.0.1", () => console.log("eco-telecom-digital-twin listening on http://127.0.0.1:" + port));
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  createApp().listen(port, "127.0.0.1", () => console.log(`eco-telecom-digital-twin listening on http://127.0.0.1:${port}`));
 }

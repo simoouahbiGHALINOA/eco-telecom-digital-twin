@@ -1,48 +1,37 @@
-# eco-telecom-digital-twin
+# ECO Telecom Digital Twin
 
-A deterministic digital-twin runtime with state updates, telemetry snapshots, and invariant checks.
+A bounded, deterministic JavaScript model of a small telecom network. It simulates node and link availability, demand, link utilization, shortest-path routing changes, and outage/peak-traffic scenarios without external services or runtime dependencies.
 
-## Domain
+## Run locally
 
-This repository implements a concrete telecommunications operations design around circuits and service-event records.
-
-## Architecture
-
-- Domain-specific entity validation
-- Atomic JSON persistence with startup recovery
-- Immutable audit history
-- REST-style HTTP endpoints
-- Dependency-free runtime
-- Focused unit/integration tests
-- GitHub Actions CI
-
-## API
-
-Start with:
+Requires Node.js 20 or newer.
 
 ```powershell
 npm ci
+npm run lint
+npm test
+npm run build
 npm start
 ```
 
-- `GET /health`
-- `GET /circuits`
-- `POST /circuits`
+The HTTP server listens on `http://127.0.0.1:4173` by default; set `PORT` to change it.
 
-Example:
+## API
+
+- `GET /health` — service health
+- `GET /api/network` — current deterministic baseline twin state
+- `GET /api/scenarios` — built-in scenario definitions
+- `GET /api/scenarios/{id}` — evaluate a built-in scenario
+- `POST /api/simulate` — evaluate a scenario supplied as JSON
+
+Example outage request:
 
 ```powershell
-curl.exe -H "Content-Type: application/json" -d "{\"id\":\"demo-1\",\"status\":\"active\"}" http://127.0.0.1:4173/circuits
+curl.exe -X POST -H "Content-Type: application/json" -d "{\"outages\":[\"metro-a-metro-b\"]}" http://127.0.0.1:4173/api/simulate
 ```
 
-## Tests
-
-```powershell
-npm ci
-npm test
-npm run check
-```
+Scenario requests accept `outages` (known node or link IDs) and `trafficMultipliers` (known demand IDs mapped to values from 0 through 5). Responses include the network state, routed or blocked demands, path changes relative to baseline, per-link load and utilization, and summary totals. The supplied topology and all requests are bounded; request bodies are limited to 16 KiB. See [architecture](docs/architecture.md) and the [project page](docs/index.html).
 
 ## Scope
 
-This is a complete standalone starter with real validation and persistence. It is not a hosted SaaS deployment, and external identity, scaling, and operator integrations are intentionally not included.
+This is an executable simulation of a fixed example topology, not a live network controller. It does not collect operator telemetry, provision equipment, persist scenario state, or make changes to real infrastructure.
