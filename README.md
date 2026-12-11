@@ -1,37 +1,57 @@
-# ECO Telecom Digital Twin
+<div align="center">
 
-A bounded, deterministic JavaScript model of a small telecom network. It simulates node and link availability, demand, link utilization, shortest-path routing changes, and outage/peak-traffic scenarios without external services or runtime dependencies.
+# eco-telecom-digital-twin
 
-## Run locally
+**ECO-SYS | Telecom Digital Twin**
 
-Requires Node.js 20 or newer.
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/simoouahbiGHALINOA/eco-telecom-digital-twin/blob/main/LICENSE)
+[![Technology: Node.js](https://img.shields.io/badge/Technology-Node.js-informational.svg)](https://github.com/simoouahbiGHALINOA/eco-telecom-digital-twin)
+
+</div>
+
+---
+
+## Overview
+
+**eco-telecom-digital-twin** is the ECO-SYS project for digital-twin modeling. It is maintained as
+an independent repository, with its own source, project identity, and release
+history. This README describes this repository specifically; it does not
+replace its project or claim features that are not implemented here.
+
+## Project layout
+
+- src/ - application or library source.
+- public/ - static assets, when used by this project.
+- .github/workflows/ - repository automation and CI.
+- LICENSE - the license terms applying to this repository.
+
+## Development
+
+The primary implementation technology is **Node.js**.
 
 ```powershell
 npm ci
-npm run lint
-npm test
 npm run build
-npm start
+npm test
 ```
 
-The HTTP server listens on `http://127.0.0.1:4173` by default; set `PORT` to change it.
+Run the project-specific CI workflow before publishing changes. Add required
+credentials only through the host's secret manager; do not commit secrets.
 
-## API
+## ECO-SYS integration
 
-- `GET /health` — service health
-- `GET /api/network` — current deterministic baseline twin state
-- `GET /api/scenarios` — built-in scenario definitions
-- `GET /api/scenarios/{id}` — evaluate a built-in scenario
-- `POST /api/simulate` — evaluate a scenario supplied as JSON
+This project is maintained as part of the [ECO-SYS ecosystem](https://github.com/simoouahbiGHALINOA/HYPERSCALE-ecosystem).
 
-Example outage request:
+## License
 
-```powershell
-curl.exe -X POST -H "Content-Type: application/json" -d "{\"outages\":[\"metro-a-metro-b\"]}" http://127.0.0.1:4173/api/simulate
-```
+This repository's license is documented in [MIT](https://github.com/simoouahbiGHALINOA/eco-telecom-digital-twin/blob/main/LICENSE).
+See the [ECO-SYS ecosystem](https://github.com/simoouahbiGHALINOA/HYPERSCALE-ecosystem)
+for related projects and shared tooling.
 
-Scenario requests accept `outages` (known node or link IDs) and `trafficMultipliers` (known demand IDs mapped to values from 0 through 5). Responses include the network state, routed or blocked demands, path changes relative to baseline, per-link load and utilization, and summary totals. The supplied topology and all requests are bounded; request bodies are limited to 16 KiB. See [architecture](docs/architecture.md) and the [project page](docs/index.html).
+---
 
-## Scope
+<div align="center">
 
-This is an executable simulation of a fixed example topology, not a live network controller. It does not collect operator telemetry, provision equipment, persist scenario state, or make changes to real infrastructure.
+[Repository](https://github.com/simoouahbiGHALINOA/eco-telecom-digital-twin) | [README](https://github.com/simoouahbiGHALINOA/eco-telecom-digital-twin#readme) | [License](https://github.com/simoouahbiGHALINOA/eco-telecom-digital-twin/blob/main/LICENSE)
+
+</div>
